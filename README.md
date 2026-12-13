@@ -49,7 +49,7 @@ Step 1 is the trial, not a key hunt. To start the free trial, call request_trial
 
 Step 2: put the key from that trial in the Zambo node's Authorization header, replacing `YOUR_ZAMBO_KEY`. That is the only configuration.
 
-After the trial, a $0.99 Day Pass covers a day and $29 covers a month. The Pilot is $149 entry, credited toward the $999 full pilot, at https://zambo.dev/pricing.
+After the trial, a $0.99 Day Pass covers a day and the $29 Pass covers 30 days. The Pilot is $149 entry, credited toward the $999 full pilot, at https://zambo.dev/pricing.
 
 ## Why the receipt matters
 
