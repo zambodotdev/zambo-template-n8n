@@ -15,6 +15,21 @@ That receipt covers a Bitcoin price call from 2026-11-16 ($64,479.00 USD, fetche
 3. **Zambo: run the job, receipt issued**: one HTTP call to the Zambo MCP endpoint (`https://zambo.dev/mcp`, 154 tools, 40 default-visible: research, prices, audits, lead tools, and more). The response carries the result and its receipt URL.
 4. **Extract the receipt link**: pulls `receipt_url` out of the response so the next node in your workflow (an email, a Slack message, a client report, a database row) can carry the proof with the result.
 
+## First run: the claim-first variant
+
+No key yet? Import `zambo-agent-job-with-receipt-claim-first.json` instead. It runs the same job, with two extra nodes in front that claim the free trial inside the workflow:
+
+1. **Your email (first run only)**: a Set node holding one `email` field. Put your email there.
+2. **Zambo: claim the free trial (first run only)**: an HTTP node that sends the trial call to the MCP endpoint:
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"request_trial","arguments":{"email":"you@example.com"}}}
+```
+
+Run it once, then open the confirmation link it sends you, and put the key from that trial in the job node's Authorization header, replacing `YOUR_ZAMBO_KEY`. Your 72 hours start on the first real work call. After that first run, disable or delete the two "first run only" nodes; the rest of the workflow is identical.
+
+Prefer to add the claim to the original file yourself? Put the same two nodes before **Job input (edit the need)**: a Set node with your email, then an HTTP Request node POSTing the JSON above to `https://zambo.dev/mcp`. That is the whole pattern. The canonical copy-paste block lives in the zambo-skills repo: https://github.com/zambodotdev/zambo-skills/blob/main/skills/zambo-router/CLAIM-STEP.md
+
 ## Worked example
 
 The template ships with this `need`: "What is the current price of Bitcoin in USD?" Run it unchanged and the Extract node returns output in this shape:
@@ -34,7 +49,7 @@ Step 1 is the trial, not a key hunt. To start the free trial, call request_trial
 
 Step 2: put the key from that trial in the Zambo node's Authorization header, replacing `YOUR_ZAMBO_KEY`. That is the only configuration.
 
-After the trial, a $0.99 Day Pass covers a day and $29 covers a month. Teams running client work on the record usually start with the Pilot: $149 entry, credited toward the $999 full pilot, at https://zambo.dev/pricing.
+After the trial, a $0.99 Day Pass covers a day and $29 covers a month. The Pilot is $149 entry, credited toward the $999 full pilot, at https://zambo.dev/pricing.
 
 ## Why the receipt matters
 
