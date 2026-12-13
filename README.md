@@ -2,18 +2,39 @@
 
 Import `zambo-agent-job-with-receipt.json` into n8n and every run does real work through Zambo and ends with a public receipt link: the audit trail entry for that job, checkable by anyone you send it to.
 
+## Try the check first, no key, 30 seconds
+
+Before you import anything, open a real receipt from a live Zambo call and check it yourself: https://zambo.dev/run/f1dd10f7-7c53-4532-9cf2-ec0147e3f516
+
+That receipt covers a Bitcoin price call from 2026-11-16 ($64,479.00 USD, fetched at 15:47:44 GMT). Anyone can recompute its hash commitment at the receipt URL or at https://zambo.dev/verify, with no account and no key. That is the artifact every run of this template produces.
+
 ## The workflow
 
 1. **Run an agent job** (manual trigger; swap in a schedule, webhook, or form trigger for production)
 2. **Job input**: one plain-language `need`. Edit the example and the workflow runs your job instead.
-3. **Zambo: run the job, receipt issued**: one HTTP call to the Zambo MCP endpoint (`https://zambo.dev/mcp`, 154 tools: research, prices, audits, lead tools, and more). The response carries the result and its receipt URL.
+3. **Zambo: run the job, receipt issued**: one HTTP call to the Zambo MCP endpoint (`https://zambo.dev/mcp`, 154 tools, 40 default-visible: research, prices, audits, lead tools, and more). The response carries the result and its receipt URL.
 4. **Extract the receipt link**: pulls `receipt_url` out of the response so the next node in your workflow (an email, a Slack message, a client report, a database row) can carry the proof with the result.
+
+## Worked example
+
+The template ships with this `need`: "What is the current price of Bitcoin in USD?" Run it unchanged and the Extract node returns output in this shape:
+
+```json
+{
+  "receipt_url": "https://zambo.dev/run/f1dd10f7-7c53-4532-9cf2-ec0147e3f516",
+  "result_text": "Bitcoin snapshot: $64,479.00 USD (2026-11-16, fetched 15:47:44 GMT), with the full call record and its hash commitment at the receipt URL."
+}
+```
+
+The receipt URL above is real: it is the published record of an actual Bitcoin price call through the Zambo MCP, and it still verifies today. Your run mints a fresh receipt URL for your own job; wire `receipt_url` into the next node so the result and its proof travel together.
 
 ## Setup, one minute
 
-Replace `YOUR_ZAMBO_KEY` in the Zambo node's Authorization header with your Zambo key. That is the only configuration.
+Step 1 is the trial, not a key hunt. To start the free trial, call request_trial inside the MCP (https://zambo.dev/mcp) with your email, open the confirmation link it sends you, and your 72 hours start on your first real work call.
 
-No key yet? To start the free trial, call `request_trial` inside the MCP (https://zambo.dev/mcp) with your email, open the confirmation link it sends you, and your 72 hours start on your first real work call. After that, a $0.99 Day Pass covers a day and $29 covers a month.
+Step 2: put the key from that trial in the Zambo node's Authorization header, replacing `YOUR_ZAMBO_KEY`. That is the only configuration.
+
+After the trial, a $0.99 Day Pass covers a day and $29 covers a month. Teams running client work on the record usually start with the Pilot: $149 entry, credited toward the $999 full pilot, at https://zambo.dev/pricing.
 
 ## Why the receipt matters
 
@@ -21,4 +42,4 @@ An n8n run history is a log your client has to take your word for. A Zambo recei
 
 For finished engagements, Zambo handovers bind a whole job's steps and receipts into one record a client can open, check, and sign off on.
 
-Zambo and the AER-1 receipt format are by Brennan Zambo (AER-1 is an IETF Internet-Draft, draft-zambo-aer1). The format is open: anyone can recompute a receipt without trusting Zambo.
+Zambo and the AER-1 receipt format are by Brennan Zambo (AER-1 is an IETF Internet-Draft, draft-zambo-aer1). The format is open: anyone can recompute a receipt without trusting Zambo, and 50+ independent implementers have built AER-1 verifiers and emitters of their own.
